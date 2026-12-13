@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>🧮 นักคำนวณไฟฟ้า</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sarabun:wght@400;600;700&family=Prompt:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="g.css">
+</head>
+<body>
+<main class="g-wrap" id="app"></main>
+<script src="g.js"></script>
+<script src="ee.js"></script>
+<script>
+(function () {
+  const GAME = {
+ "unit": "u5",
+ "key": "u5",
+ "title": "🧮 นักคำนวณไฟฟ้า",
+ "color": "#be123c",
+ "emoji": "🧮⚡🎨",
+ "badge": "🧮 นักคำนวณไฟฟ้า",
+ "desc": "แก้โจทย์กฎของโอห์ม กำลังไฟฟ้า ค่าไฟ และอ่านค่าตัวต้านทานจากแถบสี โจทย์สุ่มใหม่ทุกรอบ",
+ "how": [
+  "อ่านโจทย์แล้วเลือกคำตอบ",
+  "มีกระดาษทดข้างตัวจะช่วยได้มาก",
+  "ด่านสุดท้ายอ่านแถบสีตัวต้านทาน"
+ ],
+ "stages": [
+  {
+   "type": "quiz",
+   "title": "กฎของโอห์ม",
+   "n": 4
+  },
+  {
+   "type": "quiz",
+   "title": "กำลังและพลังงาน",
+   "n": 4
+  },
+  {
+   "type": "quiz",
+   "title": "หน่วยไฟฟ้าและค่าไฟ",
+   "n": 3
+  },
+  {
+   "type": "quiz",
+   "title": "อ่านแถบสีตัวต้านทาน",
+   "n": 4
+  }
+ ]
+};
+
+  const R = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const fmt = (v, d) => (+v.toFixed(d === undefined ? 2 : d)).toLocaleString('en-US');
+  function opts(ans, wrongs, unit, d) {
+    const set = new Set([fmt(ans, d) + unit]);
+    for (const w of G.shuffle(wrongs)) { if (set.size >= 4) break; if (w > 0 && +w.toFixed(d === undefined ? 2 : d) > 0) set.add(fmt(w, d) + unit); }
+    const ch = G.shuffle([...set]);
+    return { choices: ch, answer: ch.indexOf(fmt(ans, d) + unit) };
+  }
+  function ohm() {
+    const t = R(0, 2);
+    if (t === 0) { const r = G.pick([2, 4, 5, 10, 20, 22, 47, 100], 1)[0], i = G.pick([0.5, 1, 2, 3, 4, 5], 1)[0], e = r * i;
+      return Object.assign({ q: `แรงดัน ${fmt(e)} V ตกคร่อมตัวต้านทาน ${r} Ω กระแสเท่าใด`, explain: `I = E ÷ R = ${fmt(e)} ÷ ${r} = ${fmt(i)} A` }, opts(i, [e * r, r / e, i * 2, i / 2, i + 1], ' A')); }
+    if (t === 1) { const e = G.pick([6, 9, 12, 24, 110, 220], 1)[0], i = G.pick([0.5, 2, 3, 4, 6], 1)[0], r = e / i;
+      return Object.assign({ q: `แหล่งจ่าย ${e} V กระแส ${i} A ความต้านทานเท่าใด`, explain: `R = E ÷ I = ${e} ÷ ${i} = ${fmt(r)} Ω` }, opts(r, [e * i, i / e, r * 2, r / 2, r + 10], ' Ω')); }
+    const r = G.pick([10, 22, 47, 100, 220], 1)[0], i = G.pick([0.1, 0.5, 1, 2], 1)[0], e = r * i;
+    return Object.assign({ q: `ความต้านทาน ${r} Ω กระแส ${i} A แรงดันตกคร่อมเท่าใด`, explain: `E = I × R = ${i} × ${r} = ${fmt(e)} V` }, opts(e, [r / i, i / r, e * 2, e / 2, e + 10], ' V'));
+  }
+  function power() {
+    const t = R(0, 2);
+    if (t === 0) { const p = G.pick([60, 100, 440, 880, 1100, 1500, 2200], 1)[0], i = p / 220;
+      return Object.assign({ q: `เครื่องใช้ไฟฟ้า ${fmt(p, 0)} W ใช้ไฟ 220 V ใช้กระแสเท่าใด`, explain: `I = P ÷ E = ${fmt(p, 0)} ÷ 220 = ${fmt(i)} A` }, opts(i, [p * 220 / 1000, i * 10, i / 10, 220 / p * 10], ' A')); }
+    if (t === 1) { const r = G.pick([40, 50, 100, 200, 484], 1)[0], p = 220 * 220 / r;
+      return Object.assign({ q: `ความต้านทาน ${r} Ω ต่อกับไฟ 220 V มีกำลังไฟฟ้าเท่าใด`, explain: `P = E² ÷ R = 48,400 ÷ ${r} = ${fmt(p, 1)} W` }, opts(p, [220 / r, 220 * r / 100, p * 2, p / 2], ' W', 1)); }
+    const p = G.pick([500, 840, 1000, 1200, 2000], 1)[0], h = G.pick([2, 3, 4, 5], 1)[0], e = p * h / 1000;
+    return Object.assign({ q: `เครื่องใช้ไฟฟ้า ${fmt(p, 0)} W เปิด ${h} ชั่วโมง ใช้พลังงานกี่ kWh`, explain: `${fmt(p, 0)} × ${h} = ${fmt(p * h, 0)} Wh = ${fmt(e)} kWh` }, opts(e, [p * h, e * 10, p / h / 1000, e / 10], ' kWh'));
+  }
+  function bill() {
+    const t = R(0, 1);
+    if (t === 0) { const w = G.pick([9, 18, 50, 100, 150, 1000], 1)[0], n = G.pick([1, 2, 4], 1)[0], h = G.pick([2, 4, 6, 8, 10], 1)[0], u = w * n * h * 30 / 1000;
+      return Object.assign({ q: `${n} เครื่อง เครื่องละ ${fmt(w, 0)} W เปิดวันละ ${h} ชม. 1 เดือน (30 วัน) ใช้ไฟกี่หน่วย`, explain: `${fmt(w, 0)} × ${n} × ${h} ÷ 1,000 = ${fmt(w * n * h / 1000)} หน่วยต่อวัน × 30 = ${fmt(u)} หน่วย` }, opts(u, [u * 10, u / 30, w * n * h * 30, u / 10], ' หน่วย')); }
+    const u = G.pick([160, 180, 200, 250, 300], 1)[0], cost = 150 * 3.2484 + (u - 150) * 4.2218;
+    return Object.assign({ q: `บ้านประเภท 1.2 ใช้ไฟ ${u} หน่วย ค่าพลังงานไฟฟ้า (ยังไม่รวมค่าบริการ Ft และ VAT) เท่าใด`, explain: `150 × 3.2484 = 487.26 และ ${u - 150} × 4.2218 = ${fmt((u - 150) * 4.2218)} รวม ${fmt(cost)} บาท` },
+      opts(cost, [u * 3.2484, u * 4.2218, cost + 24.62, u * 4.4217], ' บาท'));
+  }
+  GAME.stages[0].gen = ohm; GAME.stages[1].gen = power; GAME.stages[2].gen = bill; GAME.stages[3].gen = EE.resistorQ;
+
+  EE.run(GAME);
+})();
+</script>
+</body>
+</html>
